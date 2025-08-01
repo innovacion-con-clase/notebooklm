@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curso Interactivo de NotebookLM</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Very light gray, almost white */
+            color: #202124; /* Dark gray for main text */
+            line-height: 1.7;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px rgba(60, 64, 67, 0.15); /* Google-like shadow */
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .btn {
+            padding: 0.85rem 1.8rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            letter-spacing: 0.025em;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative; /* Needed for flash effect */
+            overflow: hidden; /* Hide flash overflow */
+            z-index: 1; /* Ensure button is above flash */
+        }
+        .btn-primary {
+            background-color: #1a73e8; /* Google Blue */
+            color: #ffffff;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #155cb8; /* Darker Google Blue */
+            box-shadow: 0 4px 8px rgba(26, 115, 232, 0.3);
+        }
+        /* Flash effect for primary button */
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3); /* White flash */
+            transform: skewX(-20deg);
+            transition: none; /* Reset transition for flash */
+        }
+        .btn-primary:hover::after {
+            animation: flash 0.7s ease-in-out forwards;
+        }
+        @keyframes flash {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: #1a73e8; /* Google Blue */
+            border: 1px solid #dadce0; /* Light gray border */
+        }
+        .btn-secondary:hover {
+            background-color: #f1f3f4; /* Lighter gray on hover */
+            color: #155cb8;
+        }
+        .input-field {
+            padding: 0.8rem 1.2rem;
+            border: 1px solid #dadce0; /* Google-like border */
+            border-radius: 0.75rem;
+            width: 100%;
+            margin-bottom: 1.2rem;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #1a73e8; /* Google Blue focus border */
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2); /* Focus ring */
+        }
+        .hidden {
+            display: none;
+        }
+        /* Enhanced Title Styles - More aligned with NotebookLM */
+        h1, h2, h3 {
+            font-weight: 800; /* Extra bold for impact */
+            margin-bottom: 1.5rem;
+            text-shadow: none; /* Remove subtle text shadow */
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.75rem;
+        }
+        h1 {
+            font-size: 3.8rem;
+            text-align: center;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(to right, #4285f4, #fbbc05); /* New gradient for the title */
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+        h1 .icon {
+            font-size: 4.5rem;
+            color: #f97316; /* Orange color */
+            -webkit-text-fill-color: #f97316;
+        }
+        h2 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #f97316; /* Orange color */
+            border-bottom: none; /* Remove underline */
+            padding-bottom: 0;
+            margin-bottom: 2rem;
+        }
+        h2 .icon {
+            font-size: 2.5rem;
+            color: #f97316; /* Orange color */
+        }
+        h3 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #f97316; /* Orange color */
+            margin-bottom: 1.5rem;
+        }
+        p {
+            margin-bottom: 1.2rem;
+            color: #5f6368; /* Medium gray for paragraphs */
+            font-size: 1.05rem;
+        }
+        /* Flowchart specific styles */
+        .flowchart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .flowchart-node {
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0; /* Softer border */
+            border-radius: 1rem; /* Slightly less rounded for a sleek look */
+            padding: 1.5rem 2rem; /* Adjusted padding */
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* More pronounced shadow */
+            width: fit-content;
+            min-width: 250px; /* Slightly wider nodes */
+            max-width: 90%;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* For potential future internal effects */
+        }
+
+        .flowchart-node:hover {
+            transform: translateY(-5px); /* More noticeable lift */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); /* Stronger shadow on hover */
+            border-color: #f97316; /* Orange border on hover */
+        }
+
+        .flowchart-node-title {
+            font-weight: 700;
+            font-size: 1.4rem; /* Larger title in node */
+            color: #f97316; /* Orange color */
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .flowchart-node-icon {
+            font-size: 2rem; /* Larger icon in node */
+            color: #f97316; /* Orange color */
+        }
+
+        .flowchart-node-description-short {
+            font-size: 1rem; /* Clearer short description */
+            color: #5f6368;
+        }
+
+        .flowchart-node-details {
+            background-color: #fff7ed; /* Lighter orange background for details */
+            border: 1px solid #fed7aa; /* Lighter orange border */
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: left;
+            font-size: 0.95rem; /* Slightly larger detail text */
+            color: #202124;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s ease-out, opacity 0.5s ease-out;
+            opacity: 0;
+            width: 100%; /* Ensure details fill node width */
+            box-sizing: border-box;
+        }
+
+        .flowchart-node-details.expanded {
+            max-height: 300px; /* Increased max-height for more content */
+            padding: 1rem;
+            opacity: 1;
+        }
+
+        .flowchart-arrow {
+            width: 2px;
+            height: 40px; /* Longer arrow lines */
+            background-color: #f97316; /* Orange color */
+            position: relative;
+            z-index: 5;
+        }
+
+        .flowchart-arrow::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent; /* Larger arrow head */
+            border-right: 10px solid transparent;
+            border-top: 10px solid #f97316;
+        }
+        /* Animation for AI Welcome */
+        #ai-welcome-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #4285f4, #34a853, #fbbc05, #ea4335); /* Google colors gradient */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 3rem;
+            font-weight: 800;
+            text-align: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease-in-out, visibility 0.5s ease-in-out;
+        }
+
+        #ai-welcome-animation.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #ai-welcome-animation .icon {
+            font-size: 6rem;
+            margin-bottom: 2rem;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #ai-welcome-animation .message {
+            margin-bottom: 2.5rem;
+            animation: fadeInScale 1s ease-out forwards;
+            animation-delay: 0.3s;
+            line-height: 1.2;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Simple loading bar */
+        .loading-bar {
+            width: 80%;
+            max-width: 400px;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .loading-bar-fill {
+            width: 0;
+            height: 100%;
+            background-color: #ffffff;
+            border-radius: 5px;
+            animation: fillBar 2s linear forwards;
+        }
+
+        @keyframes fillBar {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        /* Styles for original feature cards */
+        .feature-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        .feature-card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 250px; /* Ensure consistent height */
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+        }
+        .feature-card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            color: #1a73e8; /* Blue color */
+        }
+        .feature-card-title {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #202124;
+            margin-bottom: 0.75rem;
+        }
+        .feature-card-description {
+            font-size: 1rem;
+            color: #5f6368;
+            flex-grow: 1; /* Allows description to take available space */
+        }
+        .feature-card-tagline {
+            font-weight: 600;
+            color: #1a73e8; /* Blue color */
+            margin-top: 1rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.8rem; margin-bottom: 1.5rem; gap: 0.5rem; }
+            h1 .icon { font-size: 3.5rem; }
+            h2 { font-size: 2rem; margin-bottom: 1.5rem; gap: 0.5rem; }
+            h2 .icon { font-size: 1.8rem; }
+            h3 { font-size: 1.6rem; margin-bottom: 1rem; gap: 0.5rem; }
+            h3 .icon { font-size: 1.5rem; }
+            .card { padding: 1.5rem; }
+            .flow-node { padding: 1.5rem; min-width: unset; width: 90%; }
+            .btn { padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+            .flow-node-options button { margin-right: 0.5rem; margin-bottom: 0.5rem; }
+            #ai-welcome-animation { font-size: 2rem; }
+            #ai-welcome-animation .icon { font-size: 5rem; }
+            .loading-bar { width: 90%; }
+            .flowchart-node-title { font-size: 1.2rem; gap: 0.5rem; }
+            .flowchart-node-title .icon { font-size: 1.5rem; }
+            .flowchart-arrow { height: 25px; } /* Shorter arrows for mobile */
+            .flowchart-arrow::after { border-left-width: 6px; border-right-width: 6px; border-top-width: 6px; }
+            .feature-cards-grid {
+                grid-template-columns: 1fr; /* Stack cards on small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page 1: Welcome and Name Input -->
+        <div id="page-welcome" class="card">
+            <h1 style="background: linear-gradient(to right, #4285f4, #fbbc05); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <span class="icon">🚀</span> <strong>¡Bienvenido al Curso de NotebookLM!</strong>
+            </h1>
+            <p class="text-center mb-6 text-gray-700">
+                ¡Hola! Estamos muy emocionados de que estés aquí para explorar el fascinante mundo de <strong>NotebookLM</strong>.
+                Para empezar, por favor ingresa tu número de documento, nombre y apellidos a continuación. Esto nos ayudará a registrar tu asistencia y a personalizar tu experiencia de aprendizaje.
+            </p>
+            <div class="mb-4">
+                <label for="documentId" class="block text-sm font-medium text-gray-700 mb-1">Número de Documento:</label>
+                <input type="text" id="documentId" class="input-field" placeholder="Tu número de documento" required>
+            </div>
+            <div class="mb-4">
+                <label for="firstName" class="block text-sm font-medium text-gray-700 mb-1">Nombre:</label>
+                <input type="text" id="firstName" class="input-field" placeholder="Tu nombre" required>
+            </div>
+            <div class="mb-6">
+                <label for="lastName" class="block text-sm font-medium text-gray-700 mb-1">Apellidos:</label>
+                <input type="text" id="lastName" class="input-field" placeholder="Tus apellidos" required>
+            </div>
+            <div class="text-center">
+                <button id="startCourseBtn" class="btn btn-primary">Comenzar Curso</button>
+            </div>
+        </div>
+
+        <!-- AI Welcome Animation Overlay -->
+        <div id="ai-welcome-animation" class="hidden" style="background: linear-gradient(135deg, #4285f4, #fbbc05);">
+            <div class="relative w-full h-full flex items-center justify-center">
+                <video id="welcome-video" autoplay muted playsinline class="w-full h-full object-cover">
+                    <source src="https://i.imgur.com/TdhszeI.mp4" type="video/mp4">
+                    Tu navegador no soporta el video.
+                </video>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-white bg-black bg-opacity-50">
+                    <div class="icon text-6xl mb-4 animate-pulse">✨</div>
+                    <div class="message text-4xl font-extrabold mb-8" id="ai-welcome-message"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Introduction Page (First Video) -->
+        <div id="page-video-intro" class="card hidden">
+            <h2 class="mb-4 text-center"><span class="icon">▶️</span> <strong>¡Descubre NotebookLM en Acción!</strong></h2>
+            <div class="flex justify-center mb-6">
+                <video controls autoplay muted playsinline loop class="w-full max-w-lg rounded-lg shadow-lg">
+                    <source src="https://notebooklm.google/_/static/v4/videos/upload_your_sources.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+            </div>
+            <div class="text-center">
+                <button id="nextFromVideoBtn" class="btn btn-primary">Continuar al Curso</button>
+            </div>
+        </div>
+
+        <!-- Page 2: What is NotebookLM -->
+        <div id="page-what-is" class="card hidden">
+            <h2><span class="icon">💡</span> <strong>¿Qué es NotebookLM y Para Qué sirve?</strong></h2>
+            <p class="mb-4">
+                <strong>Entiende sobre cualquier tema.</strong>
+                Tu compañero de investigación y creación, que se basa en la información en la que confías y se creó con los modelos más recientes de Gemini.
+            </p>
+            <p><strong>NotebookLM</strong> te ayuda a:</p>
+            <ul class="list-disc list-inside mb-4 pl-4 text-gray-700">
+                <li><strong>Comprender rápidamente tus fuentes</strong></li>
+                <li><strong>Generar resúmenes concisos</strong></li>
+                <li><strong>Hacer preguntas específicas</strong></li>
+                <li><strong>Crear nuevas ideas y contenido</strong></li>
+                <li><strong>Conectar ideas</strong></li>
+            </ul>
+            <p><strong>¿Para quién es NotebookLM?</strong></p>
+            <p class="mb-4">Es ideal para estudiantes, investigadores, escritores, creadores de contenido o cualquier persona que trabaje con grandes volúmenes de información y necesite una forma más eficiente de gestionarla y extraer valor de ella.</p>
+            
+            <div class="flex justify-center my-6">
+                <img src="https://diplo-media.s3.eu-central-1.amazonaws.com/2025/04/google-notebookLM-languages-Audio-Overviews-1024x576.jpg" alt="" class="w-full max-w-lg rounded-lg shadow-lg">
+            </div>
+
+            <div class="text-center">
+                <button id="nextToAccessBtn" class="btn btn-primary mt-6">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- Page 3: Access Methods -->
+        <div id="page-access" class="card hidden">
+            <h2><span class="icon">🌐</span> <strong>Acceso a NotebookLM: Web vs. App</strong></h2>
+            <p>NotebookLM está diseñado para ser accesible y fácil de usar. Actualmente, la forma principal de acceder es a través de tu <strong>navegador web</strong>.</p>
+
+            <h3><span class="icon">💻</span> Acceso Web</h3>
+            <p><strong>¿Cómo acceder?</strong> Simplemente abre tu navegador favorito (Chrome, Edge, Firefox, etc.) y ve a la dirección de NotebookLM. Necesitarás una cuenta de Google para iniciar sesión.</p>
+
+            <div class="flex justify-center mb-6">
+                <img src="https://i.imgur.com/wWPTHua.png" alt="" class="w-full max-w-lg rounded-lg shadow-lg">
+            </div>
+
+            <div class="text-center">
+                <a href="https://notebooklm.google/" target="_blank" class="btn btn-primary">Acceso a NotebookLM</a>
+            </div>
+
+            <div class="text-center">
+                <button id="nextToSecondVideoBtn" class="btn btn-primary mt-6">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- New Page: Second Video (See the Source) -->
+        <div id="page-second-video" class="card hidden">
+            <h2 class="mb-4 text-center"><span class="icon">🔍</span> <strong>Ve la Fuente, No Solo la Respuesta</strong></h2>
+            <p class="text-center mb-4">Descubre cómo NotebookLM te permite rastrear la información hasta su origen:</p>
+            <div class="flex justify-center mb-6">
+                <video controls autoplay muted playsinline loop class="w-full max-w-lg rounded-lg shadow-lg">
+                    <source src="https://notebooklm.google/_/static/v4/videos/see_the_source_not_just_the_answer.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+            </div>
+            <div class="text-center">
+                <button id="nextToFlowBtn" class="btn btn-primary">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- Page 4: Interactive Flow (Flowchart) -->
+        <div id="page-flow" class="card hidden">
+            <h2><span class="icon">➡️</span> <strong>El Flujo de Trabajo en NotebookLM: Tu Viaje Interactivo</strong></h2>
+            <p class="mb-6 text-gray-700">
+                ¡Hola <span id="personalized-name" class="font-semibold text-indigo-700"></span>! El corazón de este curso es que experimentes el poder de NotebookLM.
+                A continuación, te presentamos el flujo de trabajo principal de la aplicación. Haz clic en cada etapa para expandir la información.
+            </p>
+
+            <div class="flowchart-container">
+                <div class="flowchart-node" onclick="toggleFlowNodeDetails(this)">
+                    <div class="flowchart-node-title"><span class="flowchart-node-icon">🏠</span> 1. Inicio: Tu Espacio de Trabajo</div>
+                    <div class="flowchart-node-details">
+                        Al iniciar sesión en NotebookLM, lo primero que verás es tu <strong>panel de control</strong>. Aquí es donde creas y gestionas tus "cuadernos". Cada cuaderno es un espacio de trabajo dedicado a un proyecto o tema específico.
+                    </div>
+                </div>
+                <div class="flowchart-arrow"></div>
+
+                <div class="flowchart-node" onclick="toggleFlowNodeDetails(this)">
+                    <div class="flowchart-node-title"><span class="flowchart-node-icon">📁</span> 2. Carga de Fuentes: Alimenta tu Cuaderno</div>
+                    <div class="flowchart-node-details">
+                        Una vez que estás dentro de un cuaderno, el siguiente paso crucial es <strong>cargar tus fuentes de información</strong>. Estas pueden ser tus notas de clase, artículos de investigación, transcripciones de reuniones, libros, etc. Cuantas más fuentes relevantes añadas, más "inteligente" será tu cuaderno. <strong>Formatos Soportados:</strong> PDF, Google Docs, TXT, y más.
+                    </div>
+                </div>
+                <div class="flowchart-arrow"></div>
+
+                <div class="flowchart-node" onclick="toggleFlowNodeDetails(this)">
+                    <div class="flowchart-node-title"><span class="flowchart-node-icon">💬</span> 3. Interacción con la IA: Pregunta y Explora</div>
+                    <div class="flowchart-node-details">
+                        ¡Aquí es donde la magia sucede! Una vez que tus fuentes están cargadas, puedes empezar a <strong>interactuar con la IA de NotebookLM</strong>. Puedes hacer preguntas específicas, pedir resúmenes, o incluso generar nuevas ideas basadas en tu material. La IA "lee" tus fuentes y te da respuestas contextualizadas.
+                    </div>
+                </div>
+                <div class="flowchart-arrow"></div>
+
+                <div class="flowchart-node" onclick="toggleFlowNodeDetails(this)">
+                    <div class="flowchart-node-title"><span class="flowchart-node-icon">📝</span> 4. Creación y Edición de Notas: Organiza tus Ideas</div>
+                    <div class="flowchart-node-details">
+                        Además de interactuar con la IA, NotebookLM te permite <strong>crear tus propias notas</strong> dentro del cuaderno. Estas notas pueden ser resúmenes generados por la IA, tus propias reflexiones, o cualquier información que quieras guardar y organizar. Puedes vincular estas notas a tus fuentes o a otras notas.
+                    </div>
+                </div>
+                <div class="flowchart-arrow"></div>
+
+                <div class="flowchart-node" onclick="toggleFlowNodeDetails(this)">
+                    <div class="flowchart-node-title"><span class="flowchart-node-icon">✨</span> 5. Generación de Contenido y Exportación: Lleva tus Ideas al Mundo</div>
+                    <div class="flowchart-node-details">
+                        NotebookLM no solo te ayuda a investigar, sino también a <strong>producir nuevo contenido</strong>. Puedes usar el material y las ideas generadas para crear borradores de documentos, presentaciones o incluso publicaciones de blog. Finalmente, puedes <strong>exportar</strong> tus notas o el contenido generado para usarlo en otras aplicaciones.
+                    </div>
+                </div>
+            </div>
+            <div class="text-center">
+                <button id="nextFromFlowchartBtn" class="btn btn-primary mt-8">Siguiente</button>
+            </div>
+        </div>
+
+        <!-- Moved Page: Third Video (Listen and Learn) -->
+        <div id="page-third-video" class="card hidden">
+            <h2 class="mb-4 text-center"><span class="icon">🎧</span> <strong>Escucha y Aprende en Movimiento</strong></h2>
+            <p class="text-center mb-4">Descubre cómo NotebookLM te permite interactuar con tu información de nuevas maneras, incluso sobre la marcha:</p>
+            <div class="flex justify-center mb-6">
+                <video controls autoplay muted playsinline loop class="w-full max-w-lg rounded-lg shadow-lg">
+                    <source src="https://notebooklm.google/_/static/v4/videos/listen_and_learn_on_the_go.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+            </div>
+            <div class="text-center">
+                <button id="nextFromThirdVideoBtn" class="btn btn-primary">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Final Features Page (Reverted to original design) -->
+        <div id="page-final-features" class="card hidden">
+            <h2 class="mb-8 text-center"><span class="icon">🚀</span> <strong>Potencia tu Productividad con NotebookLM</strong></h2>
+            <div class="feature-cards-grid">
+                <div class="feature-card">
+                    <div class="feature-card-icon">📚</div>
+                    <div class="feature-card-title">Potencia tu estudio</div>
+                    <div class="feature-card-description">
+                        Sube grabaciones de clases, capítulos de libros de texto y trabajos de investigación. Pídele a NotebookLM que explique conceptos complejos en términos simples, proporcione ejemplos del mundo real y refuerce tu comprensión.
+                    </div>
+                    <div class="feature-card-tagline">Aprende más rápido y en profundidad.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">🧠</div>
+                    <div class="feature-card-title">Organiza tu pensamiento</div>
+                    <div class="feature-card-description">
+                        Sube tu material original y permite que NotebookLM cree un esquema de presentación optimizado, con puntos clave y que incluya pruebas de respaldo.
+                    </div>
+                    <div class="feature-card-tagline">Presenta temas con confianza.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-card-icon">✨</div>
+                    <div class="feature-card-title">Elabora nuevas ideas</div>
+                    <div class="feature-card-description">
+                        Sube notas de intercambio de ideas, investigación de mercado y análisis de la competencia. Pídele a NotebookLM que identifique tendencias, genere ideas para nuevos productos y descubra oportunidades ocultas.
+                    </div>
+                    <div class="feature-card-tagline">Desbloquea tu potencial creativo.</div>
+                </div>
+            </div>
+            <div class="text-center">
+                <button id="nextToPerplexityBtn" class="btn btn-primary mt-8">Siguiente</button>
+            </div>
+        </div>
+        
+        <!-- New Page: Perplexity Intro (Moved here) -->
+        <div id="page-perplexity-intro" class="card hidden">
+            <h2 class="mb-4 text-center"><span class="icon">🧠</span> <strong>Conoce Perplexity AI</strong></h2>
+            <p class="text-center mb-4">
+                Además de NotebookLM, existe una poderosa herramienta de IA para complementar tu investigación.
+                A continuación, te presentamos una guía rápida sobre Perplexity.
+            </p>
+            <h2 class="mt-8"><span class="icon-small">🔎</span> ¿Qué es Perplexity?</h2>
+            <p>
+                Perplexity es un **motor de respuestas conversacional** impulsado por IA. A diferencia de un motor de búsqueda tradicional, Perplexity no solo te da enlaces a páginas web, sino que te ofrece una **respuesta concisa y bien estructurada** a tus preguntas, citando las fuentes que utilizó para generarla.
+            </p>
+            <div class="flex justify-center my-6">
+                <img src="https://mastermetrics.com/wp-content/uploads/2024/12/BANNERS-WEB-04-3-1.jpg" alt="" class="w-full max-w-lg rounded-lg shadow-lg">
+            </div>
+
+            <div class="text-center">
+                <a href="https://www.perplexity.ai/" target="_blank" class="btn btn-primary">Acceder a Perplexity AI</a>
+            </div>
+            <div class="text-center">
+                <button id="nextToConclusionBtn" class="btn btn-primary mt-6">Finalizar Curso</button>
+            </div>
+        </div>
+
+        <!-- Page 5: Conclusion -->
+        <div id="page-conclusion" class="card hidden">
+            <h2 class="mb-4 text-center"><span class="icon">🎉</span> <strong>¡Felicidades, <span id="final-personalized-name" class="font-semibold text-indigo-700"></span>!</strong></h2>
+            <p class="text-center mb-6 text-gray-700">
+                Has completado el curso interactivo de NotebookLM. ¡Esperamos que este recorrido te haya dado una idea clara de cómo funciona NotebookLM y su potencial!
+                Este es solo el comienzo. Te invitamos a explorar la herramienta por tu cuenta y descubrir cómo puede transformar tu flujo de trabajo.
+            </p>
+            <p class="text-center text-gray-600">¡Gracias por tu participación!</p>
+            <div class="text-center">
+                <button id="generateDiplomaBtn" class="btn btn-primary mt-6">Generar Diploma de Participación</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let userName = '';
+            let userLastName = '';
+            let userDocumentId = '';
+            let currentPage = 'page-welcome';
+            let currentOpenNodeDetails = null;
+
+            const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyRwrt5Dyqsm3hLUkdX_SQ-q4hxbE7lhB8ZcWMXfF4Y9tjopogOdKDQV6yRbvV0s651Xg/exec';
+
+            function hideAllPages() {
+                document.querySelectorAll('.card').forEach(page => {
+                    page.classList.add('hidden');
+                });
+            }
+
+            function showPage(pageId) {
+                hideAllPages();
+                const pageElement = document.getElementById(pageId);
+                if (pageElement) {
+                    pageElement.classList.remove('hidden');
+                    currentPage = pageId;
+                    window.scrollTo(0, 0);
+                }
+            }
+            
+            function openDiplomaPage() {
+                const participantFullName = sessionStorage.getItem('participantName');
+                const participantDocumentId = sessionStorage.getItem('participantDocumentId');
+                const diplomaContent = `
+                    <!DOCTYPE html>
+                    <html lang="es">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Diploma de Participación - Curso de NotebookLM</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+                        <style>
+                            body {
+                                font-family: 'Inter', sans-serif;
+                                display: flex;
+                                justify-content: center;
+                                align-items: center;
+                                min-height: 100vh;
+                                background-color: #f8f9fa;
+                                margin: 0;
+                                padding: 20px;
+                                box-sizing: border-box;
+                            }
+                            .diploma-container {
+                                width: 100%;
+                                max-width: 700px;
+                                border: 10px solid #1a73e8; /* Blue color */
+                                padding: 40px;
+                                text-align: center;
+                                background-color: #ffffff;
+                                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+                                border-radius: 15px;
+                                position: relative;
+                                overflow: hidden;
+                            }
+                            .diploma-container::before {
+                                content: '';
+                                position: absolute;
+                                top: -50px;
+                                left: -50px;
+                                right: -50px;
+                                bottom: -50px;
+                                background: radial-gradient(circle at top left, rgba(26,115,232,0.1) 0%, transparent 30%),
+                                            radial-gradient(circle at bottom right, rgba(251,188,5,0.1) 0%, transparent 30%);
+                                z-index: 0;
+                            }
+                            .diploma-content {
+                                position: relative;
+                                z-index: 1;
+                            }
+                            .logo {
+                                max-width: 400px;
+                                margin-bottom: 20px;
+                            }
+                            h1 {
+                                font-size: 2.4rem;
+                                color: #202124;
+                                margin-bottom: 10px;
+                                font-weight: 900;
+                            }
+                            h2 {
+                                font-size: 1.8rem;
+                                color: #1a73e8; /* Blue color */
+                                margin-bottom: 20px;
+                                font-weight: 700;
+                            }
+                            p {
+                                font-size: 1.1rem;
+                                color: #5f6368;
+                                margin-bottom: 10px;
+                            }
+                            .participant-name {
+                                font-size: 2.2rem;
+                                font-weight: 900;
+                                color: #1a73e8;
+                                margin: 20px 0;
+                                text-transform: uppercase;
+                                border-bottom: 2px solid #dadce0;
+                                display: inline-block;
+                                padding-bottom: 5px;
+                            }
+                            .participant-document {
+                                font-size: 1.3rem;
+                                font-weight: 600;
+                                color: #5f6368;
+                                margin-top: 10px;
+                                margin-bottom: 10px;
+                            }
+                            .course-name {
+                                font-size: 1.6rem;
+                                font-weight: 700;
+                                color: #202124;
+                                margin-top: 20px;
+                                margin-bottom: 15px;
+                            }
+                            .instructor {
+                                font-size: 1rem;
+                                color: #5f6368;
+                                margin-top: 30px;
+                            }
+                            .date {
+                                font-size: 1rem;
+                                color: #5f6368;
+                                margin-top: 10px;
+                            }
+                            @media (max-width: 768px) {
+                                .diploma-container {
+                                    padding: 20px;
+                                    border: 5px solid #1a73e8;
+                                }
+                                .logo {
+                                    max-width: 250px;
+                                }
+                                h1 {
+                                    font-size: 1.8rem;
+                                }
+                                h2 {
+                                    font-size: 1.3rem;
+                                }
+                                p {
+                                    font-size: 0.9rem;
+                                }
+                                .participant-name {
+                                    font-size: 1.6rem;
+                                }
+                                .participant-document {
+                                    font-size: 1.1rem;
+                                }
+                                .course-name {
+                                    font-size: 1.2rem;
+                                }
+                                .instructor, .date {
+                                    font-size: 0.8rem;
+                                }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="diploma-container">
+                            <div class="diploma-content">
+                                <img src="https://www.comfamiliar.com/wp-content/uploads/2020/12/Logo-Comfamiiar-horizontalcolor.png" alt="[Logo Comfamiliar Risaralda]" class="logo">
+                                <h1>Comfamiliar Risaralda</h1>
+                                <h2>CapacitaTED</h2>
+                                <p>Otorga el presente</p>
+                                <p style="font-size: 2.2rem; font-weight: 800; color: #202124; margin-bottom: 20px;">CERTIFICADO DE PARTICIPACIÓN</p>
+                                <p>a</p>
+                                <div class="participant-name">${participantFullName}</div>
+                                <p class="participant-document">Documento: ${participantDocumentId}</p>
+                                <p>por haber completado exitosamente el curso</p>
+                                <div class="course-name">"Curso de NotebookLM"</div>
+                                <p class="instructor">Impartido por: Monitor Wilson Pareja Castaño</p>
+                                <p class="date">Fecha: ${new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                `;
+
+                const newWindow = window.open();
+                newWindow.document.write(diplomaContent);
+                newWindow.document.close();
+            }
+
+            const startCourseBtn = document.getElementById('startCourseBtn');
+            if (startCourseBtn) {
+                startCourseBtn.addEventListener('click', () => {
+                    const firstNameInput = document.getElementById('firstName');
+                    const lastNameInput = document.getElementById('lastName');
+                    const documentIdInput = document.getElementById('documentId');
+                    const userName = firstNameInput.value.trim();
+                    const userLastName = lastNameInput.value.trim();
+                    const userDocumentId = documentIdInput.value.trim();
+
+                    if (userName && userLastName && userDocumentId) {
+                        // Gather data to send to Google Sheets
+                        const data = {
+                            nombre: userName,
+                            apellidos: userLastName,
+                            documento: userDocumentId
+                        };
+
+                        // Send data to Google Apps Script
+                        fetch(WEB_APP_URL, {
+                            method: 'POST',
+                            mode: 'no-cors', // Required for Google Apps Script
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded'
+                            },
+                            body: new URLSearchParams(data)
+                        }).then(response => {
+                            console.log('Data sent to Google Sheets:', response);
+                            // Store participant's full name and document ID in sessionStorage for the diploma
+                            sessionStorage.setItem('participantName', `${userName} ${userLastName}`);
+                            sessionStorage.setItem('participantDocumentId', userDocumentId);
+                            
+                            // Personalize name in the flow page
+                            document.getElementById('personalized-name').innerText = `${userName} ${userLastName}`;
+                            document.getElementById('final-personalized-name').innerText = `${userName} ${userLastName}`;
+                            
+                            // Show AI Welcome Animation
+                            const aiWelcomeAnimation = document.getElementById('ai-welcome-animation');
+                            const aiWelcomeMessage = document.getElementById('ai-welcome-message');
+                            aiWelcomeMessage.innerHTML = `¡Bienvenido al mundo de la IA, <span class="font-extrabold">${userName}</span>!`;
+                            hideAllPages();
+                            aiWelcomeAnimation.classList.remove('hidden');
+                            aiWelcomeAnimation.classList.add('visible');
+
+                            const welcomeVideo = document.getElementById('welcome-video');
+                            if (welcomeVideo) {
+                                welcomeVideo.currentTime = 0; // Reinicia el video
+                                welcomeVideo.play();
+                            }
+                            
+                            setTimeout(() => {
+                                aiWelcomeAnimation.classList.remove('visible');
+                                aiWelcomeAnimation.classList.add('hidden');
+                                showPage('page-video-intro');
+                            }, 3000);
+                        }).catch(error => {
+                            console.error('Error sending data to Google Sheets:', error);
+                            alert('Hubo un error al registrar tu asistencia. Por favor, inténtalo de nuevo.');
+                        });
+                    } else {
+                        alert('Por favor, ingresa tu nombre, apellidos y número de documento para comenzar.');
+                    }
+                });
+            }
+
+            const nextFromVideoBtn = document.getElementById('nextFromVideoBtn');
+            if (nextFromVideoBtn) {
+                nextFromVideoBtn.addEventListener('click', () => {
+                    showPage('page-what-is');
+                });
+            }
+
+            const nextToAccessBtn = document.getElementById('nextToAccessBtn');
+            if (nextToAccessBtn) {
+                nextToAccessBtn.addEventListener('click', () => {
+                    showPage('page-access');
+                });
+            }
+
+            const nextToSecondVideoBtn = document.getElementById('nextToSecondVideoBtn');
+            if (nextToSecondVideoBtn) {
+                nextToSecondVideoBtn.addEventListener('click', () => {
+                    showPage('page-second-video');
+                });
+            }
+
+            const nextToFlowBtn = document.getElementById('nextToFlowBtn');
+            if (nextToFlowBtn) {
+                nextToFlowBtn.addEventListener('click', () => {
+                    showPage('page-flow');
+                });
+            }
+
+            const nextFromFlowchartBtn = document.getElementById('nextFromFlowchartBtn');
+            if (nextFromFlowchartBtn) {
+                nextFromFlowchartBtn.addEventListener('click', () => {
+                    showPage('page-third-video');
+                });
+            }
+
+            const nextFromThirdVideoBtn = document.getElementById('nextFromThirdVideoBtn');
+            if (nextFromThirdVideoBtn) {
+                nextFromThirdVideoBtn.addEventListener('click', () => {
+                    showPage('page-final-features');
+                });
+            }
+
+            const nextToPerplexityBtn = document.getElementById('nextToPerplexityBtn');
+            if (nextToPerplexityBtn) {
+                nextToPerplexityBtn.addEventListener('click', () => {
+                    showPage('page-perplexity-intro');
+                });
+            }
+            
+            const nextToConclusionBtn = document.getElementById('nextToConclusionBtn');
+            if (nextToConclusionBtn) {
+                nextToConclusionBtn.addEventListener('click', () => {
+                    showPage('page-conclusion');
+                });
+            }
+
+            const generateDiplomaBtn = document.getElementById('generateDiplomaBtn');
+            if (generateDiplomaBtn) {
+                generateDiplomaBtn.addEventListener('click', openDiplomaPage);
+            }
+
+            function toggleFlowNodeDetails(clickedNodeElement) {
+                const detailsElement = clickedNodeElement.querySelector('.flowchart-node-details');
+                const descriptionElement = clickedNodeElement.querySelector('.flowchart-node-description-short');
+
+                if (detailsElement.classList.contains('expanded')) {
+                    detailsElement.classList.remove('expanded');
+                    if (descriptionElement) {
+                        descriptionElement.classList.remove('hidden');
+                    }
+                    currentOpenNodeDetails = null;
+                } else {
+                    if (currentOpenNodeDetails) {
+                        currentOpenNodeDetails.classList.remove('expanded');
+                        const prevDescription = currentOpenNodeDetails.parentNode.querySelector('.flowchart-node-description-short');
+                        if (prevDescription) {
+                            prevDescription.classList.remove('hidden');
+                        }
+                    }
+                    detailsElement.classList.add('expanded');
+                    if (descriptionElement) {
+                        descriptionElement.classList.add('hidden');
+                    }
+                    currentOpenNodeDetails = detailsElement;
+                }
+            }
+            
+            document.querySelectorAll('.flowchart-node').forEach(node => {
+                node.addEventListener('click', (event) => {
+                    const clickedElement = event.target.closest('.flowchart-node');
+                    if (clickedElement) {
+                        toggleFlowNodeDetails(clickedElement);
+                    }
+                });
+            });
+
+            showPage('page-welcome');
+        });
+    </script>
+</body>
+</html>
